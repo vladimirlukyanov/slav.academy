@@ -1,23 +1,8 @@
-# NullLab.net
+# <a href="https://slav.academy" target="_blank">slav.academy</a>
 
-```
-                  clap
-                                        clap
-                                                                         
-                       Clap      clap
-                clap
-        clap              clap    clap      Clap
-                    clap
-                clap       clap         clap
-                        ,         clap
-               clap   clap   Clap        clap
-         clap                 .  \  `
-                Clap   \ ( (\  ) /
-                     `  ` / _\      ,
-                          \(")
-                ___    .-  )=|
-               (`  ') ' _  /'|
-               |-n___n '  (/\|
-_______________|_L___J__ <   L _______________________
-------------------------------------------------
-```
+<p align="left">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./.imgz/hello.jpg">
+      <img alt="Slav.Academy" src="./.imgz/hello.jpg">
+    </picture>
+</p>
