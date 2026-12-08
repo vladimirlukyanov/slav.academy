@@ -5,7 +5,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 import {defineConfig} from 'astro/config';
-import {imageService} from '@unpic/astro/service';
 
 import add_csh_nonce from './src/lib/utils/add_csh_nonce.ts'
 import {indexNow} from './src/lib/integration';
@@ -19,7 +18,7 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   compressHTML: true,
   outDir: './dist/',
-  site: 'https://nulllab.net',
+  site: 'https://slav.academy',
   scopedStyleStrategy: 'where',
   server: {
     host: true,
@@ -39,9 +38,6 @@ export default defineConfig({
     //   Image: false,
     // }),
   ],
-  image: {
-    service: imageService(),
-  },
   security: {
     checkOrigin: true,
   },

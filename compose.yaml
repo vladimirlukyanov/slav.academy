@@ -1,0 +1,25 @@
+# slav.academy: Astro
+#
+#   make watch   → docker compose up               (dev server on http://localhost:4321)
+#   make html    → docker compose run astro build  (site → frontend/)
+#   make sync    → build, then upload the site to slav.academy
+#
+# PORT overrides the host port, e.g. when another site already uses 4321.
+name: slav
+
+services:
+  astro:
+    build:
+      context: .
+      dockerfile: .config/docker/watch.Dockerfile
+    image: slav
+    command: sh -c "npm i -f --no-audit --no-fund && npm run dev"
+    environment:
+      ASTRO_TELEMETRY_DISABLED: 1
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+    volumes:
+      - ./backend:/app
+      - ./frontend:/app/dist
+      - ${SCSSLEON_DIR:-../scssleon}/scss:/app/src/styles/scss
+    ports:
+      - 127.0.0.1:${PORT:-4321}:4321

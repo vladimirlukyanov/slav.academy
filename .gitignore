@@ -3,6 +3,7 @@ cloud/.terraform.lock.hcl
 cloud/terraform.tfstate
 cloud/terraform.tfstate.backup
 terraform.tfstate
+tmp
 
 
 # build output
@@ -36,3 +37,6 @@ yarn-debug.log*
 
 # IDE
 /.idea
+# Terraform backups and saved plans
+cloud/*.tfstate.*.backup
+cloud/*.tfplan
