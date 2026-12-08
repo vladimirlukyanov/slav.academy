@@ -1,0 +1,57 @@
+---
+// One article: heading, picture, text, then more articles.
+import {render} from 'astro:content';
+import LayoutPage from '~/layouts/page.astro';
+import Media from '~/components/media/index.astro';
+import ArticleGrid from '~/components/article/grid/index.astro';
+import {format_date, get_posts, primary_category, type Post} from '~/lib/content';
+
+interface Props {
+    post: Post;
+}
+
+const {post} = Astro.props;
+const {Content} = await render(post);
+const category = await primary_category(post);
+const {published_date, updated_date} = post.data;
+
+const more = (await get_posts()).filter((other) => other.id !== post.id).slice(0, 3);
+const iso = (date: Date) => date.toISOString().slice(0, 10);
+---
+
+<LayoutPage title={post.data.title} description={post.data.description} eyebrow={category?.data.title}
+            image={post.data.image?.url} type="article" published_date={published_date} updated_date={updated_date}>
+    <Fragment slot="meta">
+        <time datetime={iso(published_date)}>{format_date(published_date)}</time>
+        {updated_date && <> · Updated <time datetime={iso(updated_date)}>{format_date(updated_date)}</time></>}
+    </Fragment>
+    <Media slot="media" image={post.data.image} priority widths={[720, 1440]} sizes="(min-width: 768px) 720px, 100vw"/>
+
+    <Content/>
+
+    {more.length > 0 && (
+        <section slot="after" class="more-articles" aria-labelledby="more-title">
+            <div class="container xl">
+                <h2 class="title" id="more-title">More to read</h2>
+                <ArticleGrid posts={more}/>
+            </div>
+        </section>
+    )}
+</LayoutPage>
+
+<style lang="scss">
+  @use "~/styles/app.scss" as app;
+
+  $more: (
+    padding-block: 3rem 0,
+    padding-inline: var(--padding-inline),
+    _subclasses: (
+      '.title': (
+        margin: 0 0 1.5rem,
+        font-size: 1.75rem,
+      ),
+    ),
+  );
+
+  @include app.generate-component($more, '.more-articles', app.$config, app.$theme);
+</style>

@@ -1,0 +1,10 @@
+---
+import Listing from '~/views/listing.astro';
+import {get_posts} from '~/lib/content';
+
+const posts = await get_posts();
+---
+
+<Listing title="All articles" eyebrow="Articles"
+         description="History, culture, languages and traditions of the Slavic peoples, newest first."
+         posts={posts}/>

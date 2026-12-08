@@ -1,0 +1,77 @@
+---
+// A picture, or (until there is one) a placeholder in the same box:
+// a soft gradient with the embroidery motif stitched over it in the accent color.
+// It fills its parent: the parent sets the size or the aspect-ratio.
+import {Picture} from 'astro:assets';
+
+interface Props {
+    image?: { url: ImageMetadata, alt: string };
+    /** Hue of the placeholder gradient (oklch hue, 0–360). Defaults to the embroidery red. */
+    hue?: number;
+    widths?: number[];
+    sizes?: string;
+    /** The hero picture is the largest element above the fold: load it eagerly */
+    priority?: boolean;
+    class?: string;
+}
+
+const {image, hue = 20, widths = [400, 800, 1200], sizes = '100vw', priority = false, class: className} = Astro.props;
+---
+
+{image ? (
+    <Picture class:list={['media', className]} src={image.url} alt={image.alt} formats={['avif', 'webp']}
+             widths={widths} sizes={sizes} loading={priority ? 'eager' : 'lazy'}
+             fetchpriority={priority ? 'high' : undefined}/>
+) : (
+    <div class:list={['media', 'placeholder', className]} style={`--hue: ${hue}`} aria-hidden="true"></div>
+)}
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $media: (
+    display: block,
+    width: 100%,
+    height: 100%,
+    object-fit: cover,
+    _subclasses: (
+      // <Picture> renders <picture><img>: the img fills the box too
+      ':global(img)': (
+        width: 100%,
+        height: 100%,
+        object-fit: cover,
+      ),
+      '&.placeholder': (
+        position: relative,
+        overflow: hidden,
+        _colors: (
+          light: (
+            placeholder-from: string.unquote('oklch(0.93 0.03 var(--hue))'),
+            placeholder-to: string.unquote('oklch(0.85 0.06 var(--hue))'),
+            placeholder-stitch: string.unquote('oklch(0.5 0.15 var(--hue) / 0.16)'),
+          ),
+          dark: (
+            placeholder-from: string.unquote('oklch(0.27 0.03 var(--hue))'),
+            placeholder-to: string.unquote('oklch(0.33 0.06 var(--hue))'),
+            placeholder-stitch: string.unquote('oklch(0.75 0.12 var(--hue) / 0.14)'),
+          ),
+        ),
+        background: string.unquote('linear-gradient(135deg, var(--xii-placeholder-from), var(--xii-placeholder-to))'),
+        _subclasses: (
+          '&::before': (
+            content: "",
+            position: absolute,
+            inset: 0,
+            background: var(--placeholder-stitch),
+            -webkit-mask: string.unquote('url("/ornament.svg") center / 34px 34px repeat'),
+            mask: string.unquote('url("/ornament.svg") center / 34px 34px repeat'),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @include app.generate-component($media, '.media', app.$config, app.$theme);
+</style>

@@ -1,0 +1,47 @@
+---
+// Responsive grid of article cards: 1 column, 2 from md, 3 from lg. Cards in a row share one height.
+import Card from '~/components/article/card/index.astro';
+import type {Post} from '~/lib/content';
+
+interface Props {
+    posts: Post[];
+    heading?: 'h2' | 'h3';
+}
+
+const {posts, heading} = Astro.props;
+---
+
+<ul class="article-grid">
+    {posts.map((post) => <li class="cell"><Card post={post} heading={heading}/></li>)}
+</ul>
+
+<style lang="scss">
+  @use "~/styles/app.scss" as app;
+
+  $grid: (
+    display: grid,
+    gap: 1.25rem,
+    margin: 0,
+    padding: 0,
+    list-style: none,
+    _responsive: (
+      md: (
+        grid-template-columns: repeat(2, 1fr),
+      ),
+      lg: (
+        grid-template-columns: repeat(3, 1fr),
+        gap: 1.5rem,
+      ),
+    ),
+    _subclasses: (
+      '.cell': (
+        display: flex,
+      ),
+      '.cell > :global(*)': (
+        flex: 1,
+      ),
+    ),
+  );
+
+  @include app.generate-component($grid, '.article-grid', app.$config, app.$theme);
+</style>

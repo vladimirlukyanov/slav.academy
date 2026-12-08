@@ -1,0 +1,53 @@
+---
+import ArticleGrid from '~/components/article/grid/index.astro';
+import Icon from '~/components/icon/index.astro';
+import type {Post} from '~/lib/content';
+
+interface Props {
+    posts: Post[];
+}
+
+const {posts} = Astro.props;
+---
+
+<section class="latest" id="latest" aria-labelledby="latest-title">
+    <div class="container xl">
+        <header class="heading">
+            <div>
+                <p class="eyebrow ruled">Latest articles</p>
+                <h2 class="title" id="latest-title">Discover the Slavic World</h2>
+            </div>
+            <a href="/articles/" class="more">View all articles <Icon name="arrow"/></a>
+        </header>
+        <ArticleGrid posts={posts}/>
+    </div>
+</section>
+
+<style lang="scss">
+  @use "~/styles/app.scss" as app;
+
+  $latest: (
+    padding-block: 3rem,
+    padding-inline: var(--padding-inline),
+    scroll-margin-top: 1rem,
+    _subclasses: (
+      '.heading': (
+        display: flex,
+        flex-wrap: wrap,
+        align-items: flex-end,
+        justify-content: space-between,
+        gap: 1rem 2rem,
+        margin-bottom: 2rem,
+      ),
+      '.title': (
+        margin: 0.75rem 0 0,
+        font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.625rem),
+      ),
+      '.more': (
+        padding-bottom: 0.375rem,
+      ),
+    ),
+  );
+
+  @include app.generate-component($latest, '.latest', app.$config, app.$theme);
+</style>

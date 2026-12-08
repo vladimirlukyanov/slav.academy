@@ -1,0 +1,66 @@
+---
+// Line icons on a 24px grid (1.5px stroke), plus brand glyphs for the footer.
+// Decorative by default (aria-hidden): label the button or link around the icon instead.
+import {MARK_PATH} from '~/components/logo/mark';
+
+export type IconName =
+    'history' | 'culture' | 'languages' | 'people' | 'traditions'
+    | 'search' | 'arrow' | 'chevron' | 'menu' | 'close' | 'sun' | 'moon'
+    | 'youtube' | 'x' | 'rss';
+
+interface Props {
+    name: IconName | string;
+    class?: string;
+    size?: number;
+}
+
+const {name, class: className, size = 24} = Astro.props;
+---
+
+<svg class:list={['icon', `icon-${name}`, className]} width={size} height={size} viewBox="0 0 24 24"
+     fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+     aria-hidden="true" focusable="false">
+    {name === 'history' && <>
+        <path d="M12 6.75C10.4 5.4 8.15 4.75 4.75 4.75H3.5v13.5h1.25c3.4 0 5.65.65 7.25 2 1.6-1.35 3.85-2 7.25-2h1.25V4.75H19.25c-3.4 0-5.65.65-7.25 2Z"/>
+        <path d="M12 6.75v13.5"/>
+    </>}
+    {name === 'culture' &&
+        <path transform="translate(2.5 2.5) scale(1.1176)" fill="currentColor" stroke="none" shape-rendering="crispEdges" d={MARK_PATH}/>}
+    {name === 'languages' && <>
+        <path d="M14.5 8.5V5.5a1.75 1.75 0 0 0-1.75-1.75h-7.5A1.75 1.75 0 0 0 3.5 5.5v4.75A1.75 1.75 0 0 0 5.25 12H6v2.75L9.25 12"/>
+        <path d="M11.25 10.25h7.5a1.75 1.75 0 0 1 1.75 1.75v4.75a1.75 1.75 0 0 1-1.75 1.75H18v2.75l-3.25-2.75h-3.5a1.75 1.75 0 0 1-1.75-1.75V12a1.75 1.75 0 0 1 1.75-1.75Z"/>
+        <path d="M13 14.5h.01M15 14.5h.01M17 14.5h.01"/>
+    </>}
+    {name === 'people' && <>
+        <circle cx="8" cy="5.75" r="2.25"/>
+        <circle cx="16" cy="5.75" r="2.25"/>
+        <path d="M5.75 20.25v-4.5L4.5 15.25l1-5h5l1 5-1.25.5v4.5"/>
+        <path d="M13.75 20.25v-5.5l-1.25-.5 1-4h5l1 4-1.25.5v5.5"/>
+    </>}
+    {name === 'traditions' && <>
+        <path d="M3.5 20.25h17M5 17.75h14"/>
+        <path d="M3.75 8.75 12 4l8.25 4.75Z"/>
+        <path d="M6.5 9v8.75M10 9v8.75M14 9v8.75M17.5 9v8.75"/>
+    </>}
+    {name === 'search' && <>
+        <circle cx="11" cy="11" r="6.75"/>
+        <path d="m20.25 20.25-4.5-4.5"/>
+    </>}
+    {name === 'arrow' && <path d="M4.5 12h15m-5.25-5.25L19.5 12l-5.25 5.25"/>}
+    {name === 'chevron' && <path d="m7 9.75 5 5 5-5"/>}
+    {name === 'menu' && <path d="M4 8h16M4 16h16"/>}
+    {name === 'close' && <path d="m6 6 12 12M18 6 6 18"/>}
+    {name === 'moon' && <path d="M20.25 13.1A8.25 8.25 0 1 1 10.9 3.75a6.5 6.5 0 0 0 9.35 9.35Z"/>}
+    {name === 'sun' && <>
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2.75v1.5M12 19.75v1.5M5.46 5.46l1.06 1.06M17.48 17.48l1.06 1.06M2.75 12h1.5M19.75 12h1.5M5.46 18.54l1.06-1.06M17.48 6.52l1.06-1.06"/>
+    </>}
+    {name === 'youtube' &&
+        <path fill="currentColor" stroke="none" d="M21.58 7.19a2.5 2.5 0 0 0-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42a2.5 2.5 0 0 0-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81a2.5 2.5 0 0 0 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42a2.5 2.5 0 0 0 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81ZM10 15V9l5.2 3L10 15Z"/>}
+    {name === 'x' &&
+        <path fill="currentColor" stroke="none" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.18h1.7L7.4 4.73H5.58l11.09 14.45Z"/>}
+    {name === 'rss' && <>
+        <path d="M4.75 4.75a14.5 14.5 0 0 1 14.5 14.5M4.75 10.5a8.75 8.75 0 0 1 8.75 8.75"/>
+        <circle cx="5.75" cy="18.25" r="1.5" fill="currentColor" stroke="none"/>
+    </>}
+</svg>

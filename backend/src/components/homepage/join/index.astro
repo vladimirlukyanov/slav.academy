@@ -1,0 +1,97 @@
+---
+// Call to action at the end of the homepage: a wide card with a picture fading in from the right.
+import Logo from '~/components/logo/index.astro';
+import Media from '~/components/media/index.astro';
+import Icon from '~/components/icon/index.astro';
+
+interface Props {
+    image?: { url: ImageMetadata, alt: string };
+}
+
+const {image} = Astro.props;
+---
+
+<section class="join" aria-labelledby="join-title">
+    <div class="container xl">
+        <div class="panel">
+            <div class="picture">
+                <Media image={image} hue={60} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 50vw, 100vw"/>
+            </div>
+            <Logo mark_only class="sign"/>
+            <div class="text">
+                <h2 class="title" id="join-title">Join the Slavic Academy</h2>
+                <p class="lead">Learn. Explore. Be part of our community.</p>
+                <a href="/articles/" class="button">Get Started <Icon name="arrow"/></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $join: (
+    padding-block: 2rem 1rem,
+    padding-inline: var(--padding-inline),
+    _subclasses: (
+      '.panel': (
+        position: relative,
+        display: grid,
+        gap: 1.25rem,
+        overflow: hidden,
+        padding: 2rem 1.5rem,
+        border-radius: calc(var(--xii-radius) * 2),
+        background: var(--paper-alt),
+        _responsive: (
+          md: (
+            grid-template-columns: auto 1fr,
+            align-items: start,
+            gap: 1.75rem,
+            padding: 3.5rem 2.5rem,
+          ),
+        ),
+      ),
+      '.picture': (
+        position: absolute,
+        inset: string.unquote('0 0 0 auto'),
+        width: 100%,
+        opacity: 0.55,
+        -webkit-mask-image: string.unquote('linear-gradient(to right, transparent 15%, #000 75%)'),
+        mask-image: string.unquote('linear-gradient(to right, transparent 15%, #000 75%)'),
+        _responsive: (
+          md: (
+            width: 60%,
+            opacity: 1,
+            -webkit-mask-image: string.unquote('linear-gradient(to right, transparent, #000 55%)'),
+            mask-image: string.unquote('linear-gradient(to right, transparent, #000 55%)'),
+          ),
+        ),
+      ),
+      ':global(.sign)': (
+        position: relative,
+        font-size: 2.25rem,
+        _responsive: (
+          md: (
+            margin-top: 0.125rem,
+          ),
+        ),
+      ),
+      '.text': (
+        position: relative,
+      ),
+      '.title': (
+        margin: 0 0 0.5rem,
+        font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.625rem),
+      ),
+      '.lead': (
+        margin: 0 0 1.75rem,
+        color: var(--ink-muted),
+        font-size: 1.125rem,
+      ),
+    ),
+  );
+
+  @include app.generate-component($join, '.join', app.$config, app.$theme);
+</style>

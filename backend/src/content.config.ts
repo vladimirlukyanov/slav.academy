@@ -44,6 +44,8 @@ const categories = defineCollection({
         title: z.string(),
         description: z.string().optional(),
         hidden: z.boolean().optional().default(false),
+        // Position in the menu and the topics row
+        order: z.number().optional(),
         image: z
             .object({
                 url: image(),

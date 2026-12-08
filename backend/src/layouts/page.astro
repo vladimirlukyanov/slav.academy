@@ -1,59 +1,114 @@
 ---
-import Head from "~/components/head/index.astro";
-import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
+// Text pages and articles: a readable column with SCSSLEON's .content typography.
+// Slots: "meta" (under the lead), "media" (a picture under the heading), "after" (full width, after the text).
+import LayoutIndex from '~/layouts/index.astro';
 
-// Components
-import { Header } from "~/components/header";
-import Footer from "~/components/footer/index.astro";
+interface Props {
+    title: string;
+    description?: string;
+    /** Small capitals above the title */
+    eyebrow?: string;
+    /** Social preview image */
+    image?: ImageMetadata;
+    type?: 'website' | 'article';
+    published_date?: Date;
+    updated_date?: Date;
+    noindex?: boolean;
+}
 
-const {title, description, published_date, updated_date, featured_image} = Astro.props;
+const {title, description, eyebrow, image, type, published_date, updated_date, noindex} = Astro.props;
 ---
 
-<!doctype html>
-<html lang="en" data-theme="dark">
-  <head>
-      <Head
-              title={title + ' | ' + SITE_TITLE}
-              description={description}
-              featured_image={featured_image}
-              published_date={published_date}
-              updated_date={updated_date}
-      />
-  </head>
-  <body class="preload">
-    <Header />
-    <div class="container xxl">
-      <div class="page">
-        <slot />
-      </div>
-    </div>
-    <Footer />
-  </body><style lang="scss">
-    @use "sass:list";
-    @use "sass:string";
-    @use "sass:meta";
-    @use "sass:map";
+<LayoutIndex title={title} description={description} image={image} type={type}
+             published_date={published_date} updated_date={updated_date} noindex={noindex}>
+    <article class="page">
+        <div class="container md">
+            <header class="heading">
+                {eyebrow && <p class="eyebrow ruled">{eyebrow}</p>}
+                <h1 class="title">{title}</h1>
+                {description && <p class="lead">{description}</p>}
+                {Astro.slots.has('meta') && <div class="meta"><slot name="meta"/></div>}
+            </header>
+            {Astro.slots.has('media') && <div class="media-slot"><slot name="media"/></div>}
+            <div class="content">
+                <slot/>
+            </div>
+        </div>
+    </article>
+    <slot name="after"/>
+</LayoutIndex>
 
-    @use '../styles/app.scss' as app;
+<style lang="scss">
+  @use "sass:string";
 
-    @use '@nulllogic/scssleon/scss/mixins.scss' as mixins;
-    @use '@nulllogic/scssleon/scss/functions.scss' as functions;
+  @use "~/styles/app.scss" as app;
 
-    $page-section: (
-      margin: 25px 0,
-      padding: 0 15px,
-      responsive: (
-        md: (
-          padding: 0,
+  $page: (
+    padding-block: 2rem 1rem,
+    padding-inline: var(--padding-inline),
+    _subclasses: (
+      '.container': (
+        max-width: 46rem,
+      ),
+      '.heading': (
+        margin-bottom: 2.5rem,
+        padding-bottom: 2rem,
+        border-bottom: string.unquote('1px solid var(--xii-rule)'),
+      ),
+      '.title': (
+        margin: 0.75rem 0 0,
+        font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem),
+        letter-spacing: -0.02em,
+      ),
+      '.meta': (
+        margin-top: 1.25rem,
+        color: var(--ink-muted),
+        font-size: 0.875rem,
+      ),
+      '.media-slot': (
+        overflow: hidden,
+        aspect-ratio: string.unquote('2 / 1'),
+        margin: 0 0 2.5rem,
+        border-radius: var(--radius),
+      ),
+      '.lead': (
+        margin: 1rem 0 0,
+        color: var(--ink-muted),
+        font-size: 1.1875rem,
+        line-height: 1.6,
+      ),
+      // Article text
+      '.content': (
+        font-size: 1.0625rem,
+        line-height: 1.75,
+        _subclasses: (
+          ':global(h2)': (
+            margin: 2.5rem 0 1rem,
+            font-size: 1.75rem,
+          ),
+          ':global(h3)': (
+            margin: 2rem 0 0.75rem,
+            font-size: 1.3125rem,
+          ),
+          ':global(:is(p, ul, ol))': (
+            margin: 0 0 1.25rem,
+          ),
+          ':global(:is(ul, ol))': (
+            padding-left: 1.25rem,
+          ),
+          ':global(li + li)': (
+            margin-top: 0.375rem,
+          ),
+          ':global(a)': (
+            color: var(--accent),
+            text-decoration: underline,
+            text-decoration-thickness: 1px,
+            text-underline-offset: 0.2em,
+          ),
         ),
       ),
-    );
+    ),
+  );
 
-    @include mixins.generate-component(
-      $page-section,
-      'page',
-      app.$config,
-      app.$theme
-    );
-  </style>
-</html>
+  @include app.generate-component($page, '.page', app.$config, app.$theme);
+</style>

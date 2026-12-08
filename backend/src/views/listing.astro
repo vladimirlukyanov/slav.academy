@@ -1,0 +1,62 @@
+---
+// A page of article cards: one category, or all articles.
+import LayoutIndex from '~/layouts/index.astro';
+import ArticleGrid from '~/components/article/grid/index.astro';
+import type {Post} from '~/lib/content';
+
+interface Props {
+    title: string;
+    description?: string;
+    eyebrow?: string;
+    posts: Post[];
+}
+
+const {title, description, eyebrow = 'Articles', posts} = Astro.props;
+---
+
+<LayoutIndex title={title} description={description}>
+    <section class="listing" aria-labelledby="listing-title">
+        <div class="container xl">
+            <header class="heading">
+                <p class="eyebrow ruled">{eyebrow}</p>
+                <h1 class="title" id="listing-title">{title}</h1>
+                {description && <p class="lead">{description}</p>}
+            </header>
+            {posts.length > 0 ? (
+                <ArticleGrid posts={posts} heading="h2"/>
+            ) : (
+                <p class="empty">No articles here yet. <a href="/articles/" class="more">See all articles</a></p>
+            )}
+        </div>
+    </section>
+</LayoutIndex>
+
+<style lang="scss">
+  @use "~/styles/app.scss" as app;
+
+  $listing: (
+    padding-block: 2rem 1rem,
+    padding-inline: var(--padding-inline),
+    _subclasses: (
+      '.heading': (
+        max-width: 44rem,
+        margin-bottom: 2.5rem,
+      ),
+      '.title': (
+        margin: 0.75rem 0 0,
+        font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem),
+      ),
+      '.lead': (
+        margin: 1rem 0 0,
+        color: var(--ink-muted),
+        font-size: 1.1875rem,
+        line-height: 1.6,
+      ),
+      '.empty': (
+        color: var(--ink-muted),
+      ),
+    ),
+  );
+
+  @include app.generate-component($listing, '.listing', app.$config, app.$theme);
+</style>

@@ -1,55 +1,90 @@
 ---
-import Head from "~/components/head/index.astro";
-import { SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS } from "../consts";
+// Base layout: <head>, header, <main>, footer. Every page uses it, directly or through layouts/page.astro.
+import Head from '~/components/head/index.astro';
+import Header from '~/components/header/index.astro';
+import Footer from '~/components/footer/index.astro';
+import {SITE_TITLE, SITE_TAGLINE, SITE_DESCRIPTION, SITE_KEYWORDS} from '~/consts';
 
-// Components
-import Header from "~/components/header/index.astro";
-import Footer from "~/components/footer/index.astro";
-const { title, description, keywords, lang = 'en', noindex, nofollow } = Astro.props;
+interface Props {
+    /** Page title without the site name; leave out on the homepage */
+    title?: string;
+    description?: string;
+    keywords?: string;
+    image?: ImageMetadata;
+    type?: 'website' | 'article';
+    published_date?: Date;
+    updated_date?: Date;
+    noindex?: boolean;
+    /** The page starts with a hero that runs under the header: no top spacing */
+    flush?: boolean;
+}
 
+const {
+    title,
+    description = SITE_DESCRIPTION,
+    keywords = SITE_KEYWORDS,
+    image,
+    type,
+    published_date,
+    updated_date,
+    noindex = false,
+    flush = false,
+} = Astro.props;
+
+const full_title = title ? `${title} | ${SITE_TITLE}` : `${SITE_TITLE}: ${SITE_TAGLINE}`;
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
-    <Head
-        title={SITE_TITLE + ' – Software development, research & tech experiments'}
-        description={SITE_DESCRIPTION}
-        keywords={SITE_KEYWORDS}
-    >
-      <meta name="robots" content="index, follow, max-snippet:-1, max-video-preview:-1" />
+    <Head title={full_title} description={description} keywords={keywords} image={image} type={type}
+          published_date={published_date} updated_date={updated_date}>
+      <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large'} />
     </Head>
   </head>
-  <body itemscope itemtype="http://schema.org/WebPage" class="preload">
-    <Header />
-    <main class="main">
-      <slot />
+  <body class="preload">
+    <a href="#main" class="skip">Skip to content</a>
+    <Header/>
+    <main id="main" class:list={['main', {flush}]}>
+      <slot/>
     </main>
-    <Footer />
+    <Footer/>
   </body>
 </html>
 
 <style lang="scss">
-  @use "sass:list";
   @use "sass:string";
-  @use "sass:meta";
-  @use "sass:map";
 
   @use "~/styles/app.scss" as app;
 
-  @use "~/styles/scss/mixins.scss" as mixins;
-  @use "~/styles/scss/functions.scss" as functions;
-
-  $main-section: (
-      margin: 0 0 15px 0,
-      padding-inline: var(--padding-inline),
+  $main: (
+    display: block,
+    padding-top: var(--header-offset),
+    _subclasses: (
+      '&.flush': (
+        padding-top: 0,
+      ),
+    ),
   );
 
-  @include mixins.generate-component(
-      $main-section,
-      "main",
-      app.$config,
-      app.$theme
+  // Hidden until focused with the keyboard
+  $skip: (
+    position: absolute,
+    top: 0.5rem,
+    left: 0.5rem,
+    z-index: 10,
+    padding: 0.5rem 1rem,
+    border-radius: var(--radius),
+    background: var(--accent),
+    color: var(--on-accent),
+    transform: translateY(-200%),
+    _subclasses: (
+      '&:focus': (
+        transform: none,
+      ),
+    ),
   );
+
+  @include app.generate-component($main, '.main', app.$config, app.$theme);
+  @include app.generate-component($skip, '.skip', app.$config, app.$theme);
 </style>
-

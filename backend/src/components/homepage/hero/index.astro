@@ -1,0 +1,119 @@
+---
+// Homepage hero: the promise on the left, a large picture on the right that runs up behind the header
+// and fades into the page. Phones: the picture follows the text.
+import Media from '~/components/media/index.astro';
+import Icon from '~/components/icon/index.astro';
+
+interface Props {
+    /** Add a picture in src/assets and pass it here: {url: import(...), alt: '...'} */
+    image?: { url: ImageMetadata, alt: string };
+}
+
+const {image} = Astro.props;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+    <div class="container xl">
+        <div class="text">
+            <p class="eyebrow">
+                <span>Explore</span><span aria-hidden="true">•</span><span>Learn</span><span aria-hidden="true">•</span><span>Discover</span>
+            </p>
+            <h1 class="title" id="hero-title">Slavic Culture <br/>for a Modern World</h1>
+            <p class="lead">Dive into the rich heritage, languages and traditions of the&nbsp;Slavic peoples.</p>
+            <a href="#latest" class="button">Explore Articles <Icon name="arrow"/></a>
+        </div>
+    </div>
+    <div class="picture">
+        <Media image={image} hue={30} priority widths={[640, 960, 1280, 1920]}
+               sizes="(min-width: 1024px) 60vw, 100vw"/>
+    </div>
+</section>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $hero: (
+    position: relative,
+    display: flex,
+    flex-direction: column,
+    gap: 2.5rem,
+    padding-top: string.unquote('calc(var(--xii-header-offset) + 2rem)'),
+    padding-inline: var(--padding-inline),
+    _responsive: (
+      lg: (
+        justify-content: center,
+        min-height: 36rem,
+        padding-block: string.unquote('calc(var(--xii-header-offset) + 3rem) 4rem'),
+      ),
+      xl: (
+        min-height: 40rem,
+      ),
+    ),
+    _subclasses: (
+      '.text': (
+        position: relative,
+        z-index: 1,
+        max-width: 36rem,
+        _responsive: (
+          // Wide enough for "for a Modern World" on one line
+          lg: (
+            max-width: 46rem,
+          ),
+        ),
+      ),
+      '.eyebrow': (
+        gap: 0.875rem,
+        margin-bottom: 1.25rem,
+        color: var(--ink-muted),
+        font-weight: 500,
+        letter-spacing: 0.22em,
+      ),
+      '.title': (
+        margin: 0 0 1.5rem,
+        font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.375rem),
+        line-height: 1.04,
+        letter-spacing: -0.025em,
+      ),
+      '.lead': (
+        max-width: 30rem,
+        margin: 0 0 2rem,
+        color: var(--ink-muted),
+        font-size: 1.125rem,
+        line-height: 1.6,
+        _responsive: (
+          md: (
+            font-size: 1.25rem,
+          ),
+        ),
+      ),
+      // Phones: a wide picture under the text. Desktop: the right part of the hero, behind the header.
+      '.picture': (
+        aspect-ratio: string.unquote('4 / 3'),
+        margin-inline: calc(var(--xii-padding-inline) * -1),
+        _responsive: (
+          md: (
+            aspect-ratio: string.unquote('16 / 9'),
+          ),
+          lg: (
+            position: absolute,
+            top: 0,
+            right: 0,
+            bottom: 0,
+            width: 58%,
+            aspect-ratio: auto,
+            margin: 0,
+            // Fades into the page on the left and at the bottom
+            -webkit-mask-image: string.unquote('linear-gradient(to right, transparent, #000 32%), linear-gradient(to top, transparent, #000 18%)'),
+            mask-image: string.unquote('linear-gradient(to right, transparent, #000 32%), linear-gradient(to top, transparent, #000 18%)'),
+            -webkit-mask-composite: source-in,
+            mask-composite: intersect,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @include app.generate-component($hero, '.hero', app.$config, app.$theme);
+</style>

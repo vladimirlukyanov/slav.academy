@@ -1,0 +1,64 @@
+---
+// The mark, inline so it needs no request, with the "slav.academy" wordmark next to it.
+// The mark is drawn in the accent color, the wordmark in ink with ".academy" in the accent.
+import {MARK_PATH, MARK_VIEWBOX} from './mark';
+
+interface Props {
+    class?: string;
+    /** Only the mark, without the wordmark */
+    mark_only?: boolean;
+}
+
+const {class: className, mark_only = false} = Astro.props;
+---
+
+<span class:list={['logo', className]}>
+    <svg class="mark" viewBox={MARK_VIEWBOX} aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="currentColor" d={MARK_PATH}/>
+    </svg>
+    {!mark_only && <span class="wordmark">slav<span class="tld">.academy</span></span>}
+</span>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $logo: (
+    display: inline-flex,
+    align-items: center,
+    gap: 0.625em,
+    font-family: var(--font-family-serif),
+    font-size: 1.625rem,
+    font-weight: 700,
+    line-height: 1,
+    letter-spacing: -0.015em,
+    white-space: nowrap,
+    _subclasses: (
+      '.mark': (
+        flex: none,
+        width: 1.35em,
+        height: 1.35em,
+        color: var(--accent),
+        transition: string.unquote('transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)'),
+      ),
+      '.tld': (
+        color: var(--accent),
+      ),
+    ),
+  );
+
+  @include app.generate-component($logo, '.logo', app.$config, app.$theme);
+
+  // Hovering the link around the logo turns the mark a quarter: the motif is symmetric, it "spins in place"
+  :global(a:hover) .mark,
+  :global(a:focus-visible) .mark {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mark {
+      transition: none;
+    }
+  }
+</style>

@@ -16,31 +16,83 @@
   )
 );
 
+// Warm editorial look: off-white paper, near-black ink, embroidery red.
+// Serif headlines (Source Serif 4), sans-serif text and UI (Inter); both have Cyrillic.
+//
+// Color tokens live on :root and switch with html[data-theme="light|dark"].
+// Use them as var(--paper), var(--ink)... (SCSSLEON adds the "xii" prefix);
+// inside compound values (borders, gradients, calc) write var(--xii-rule) in full.
 @use '~/styles/scss/themes/default.scss' as theme with (
   $config : config.$config,
   $theme: (
     root : (
-      scroll-timeline: --page-scroll y,
-      --padding-inline: 1rem 1rem,
+      --padding-inline: 1.25rem,
+      // The header sits over the top of <main> (the hero runs underneath it).
+      // Pages without a hero use its height as top spacing.
+      --header-offset: 4.5rem,
+      scroll-padding-top: 1.5rem,
+      --radius: 0.5rem,
+      --font-family-serif: string.unquote("'Source Serif 4 Variable', 'Iowan Old Style', Charter, Georgia, serif"),
+      --font-family-sans: string.unquote("'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"),
       _responsive : (
-        xxl: (
-          --padding-inline: 0,
-        )
-      )
+        md: (
+          --padding-inline: 2rem,
+          --header-offset: 5.5rem,
+        ),
+      ),
+      _colors: (
+        light: (
+          paper: oklch(0.97 0.007 70),
+          paper-alt: oklch(0.935 0.016 70),
+          surface: oklch(0.995 0.002 70),
+          ink: oklch(0.21 0.01 30),
+          ink-muted: oklch(0.47 0.012 40),
+          rule: oklch(0.89 0.01 60),
+          accent: oklch(0.47 0.165 20),
+          accent-strong: oklch(0.4 0.15 20),
+          on-accent: oklch(0.99 0 0),
+          shadow: oklch(0.35 0.03 40 / 0.1),
+        ),
+        dark: (
+          paper: oklch(0.18 0.008 40),
+          paper-alt: oklch(0.235 0.012 50),
+          surface: oklch(0.215 0.009 40),
+          ink: oklch(0.94 0.008 70),
+          ink-muted: oklch(0.74 0.012 60),
+          rule: oklch(0.31 0.012 40),
+          accent: oklch(0.72 0.14 20),
+          accent-strong: oklch(0.8 0.11 20),
+          on-accent: oklch(0.99 0 0),
+          shadow: oklch(0 0 0 / 0.35),
+        ),
+      ),
     ),
     html : (
       body : (
+        font-family: var(--font-family-sans),
+        line-height: 1.55,
+        -webkit-font-smoothing: antialiased,
         _colors: (
           light : (
-            background : rgb(244, 244, 244),
-            color: rgb(28, 29, 31),
+            background : var(--paper),
+            color: var(--ink),
           ),
           dark : (
-            background : rgb(5, 17, 4),
-            color: '#ccc'
+            background : var(--paper),
+            color: var(--ink),
           )
         )
-      )
+      ),
+      a : (
+        _colors: (
+          light : (
+            color: inherit,
+          ),
+          dark : (
+            color: inherit,
+          )
+        ),
+      ),
     )
   )
 );

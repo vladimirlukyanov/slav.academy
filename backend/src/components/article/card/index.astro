@@ -1,0 +1,140 @@
+---
+// Article card: picture (or placeholder), "CATEGORY • DATE", title, short description, "Read more →".
+// The whole card is clickable; the link is the title (one link per card for screen readers).
+import Media from '~/components/media/index.astro';
+import Icon from '~/components/icon/index.astro';
+import {format_date, post_url, primary_category, type Post} from '~/lib/content';
+
+interface Props {
+    post: Post;
+    /** Heading level in the page outline */
+    heading?: 'h2' | 'h3';
+}
+
+const {post, heading: Heading = 'h3'} = Astro.props;
+const category = await primary_category(post);
+const url = post_url(post);
+
+// A different placeholder tone per category, so a page of cards is not all one color
+const HUES: Record<string, number> = {history: 60, culture: 20, languages: 140, people: 250, traditions: 35};
+---
+
+<article class="card">
+    <div class="picture">
+        <Media image={post.data.image} hue={HUES[category?.id ?? ''] ?? 20} widths={[400, 800]}
+               sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"/>
+    </div>
+    <div class="body">
+        <p class="meta">
+            {category && <span class="category">{category.data.title}</span>}
+            <time datetime={post.data.published_date.toISOString().slice(0, 10)}>{format_date(post.data.published_date)}</time>
+        </p>
+        <Heading class="title"><a href={url} class="link">{post.data.title}</a></Heading>
+        {(post.data.short_description ?? post.data.description) && (
+            <p class="description">{post.data.short_description ?? post.data.description}</p>
+        )}
+        <span class="more" aria-hidden="true">Read more <Icon name="arrow"/></span>
+    </div>
+</article>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $card: (
+    position: relative,
+    display: flex,
+    flex-direction: column,
+    overflow: hidden,
+    border: string.unquote('1px solid var(--xii-rule)'),
+    border-radius: var(--radius),
+    background: var(--surface),
+    transition: string.unquote('box-shadow 0.25s ease, transform 0.25s ease'),
+    _subclasses: (
+      '&:hover': (
+        box-shadow: string.unquote('0 18px 40px -20px var(--xii-shadow)'),
+        transform: translateY(-2px),
+      ),
+      '&:focus-within': (
+        outline: string.unquote('2px solid var(--xii-accent)'),
+        outline-offset: 3px,
+      ),
+      '.picture': (
+        aspect-ratio: string.unquote('2 / 1'),
+        overflow: hidden,
+        _subclasses: (
+          ':global(.media)': (
+            transition: string.unquote('transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)'),
+          ),
+        ),
+      ),
+      '&:hover .picture :global(.media)': (
+        transform: scale(1.03),
+      ),
+      '.body': (
+        display: flex,
+        flex: 1,
+        flex-direction: column,
+        padding: 1.25rem 1.25rem 1.5rem,
+      ),
+      '.meta': (
+        display: flex,
+        flex-wrap: wrap,
+        align-items: center,
+        gap: 0.625rem,
+        margin: 0 0 0.75rem,
+        color: var(--ink-muted),
+        font-size: 0.6875rem,
+        font-weight: 500,
+        letter-spacing: 0.1em,
+        text-transform: uppercase,
+      ),
+      '.category': (
+        color: var(--accent),
+        font-weight: 600,
+        _subclasses: (
+          '&::after': (
+            content: "•",
+            margin-left: 0.625rem,
+            color: var(--ink-muted),
+          ),
+        ),
+      ),
+      '.title': (
+        margin: 0 0 0.75rem,
+        font-size: 1.375rem,
+        line-height: 1.15,
+      ),
+      // The title link covers the whole card
+      '.link': (
+        text-decoration: none,
+        _subclasses: (
+          '&::after': (
+            content: "",
+            position: absolute,
+            inset: 0,
+          ),
+          '&:focus-visible': (
+            outline: none,
+          ),
+        ),
+      ),
+      '.description': (
+        margin: 0 0 1rem,
+        color: var(--ink-muted),
+        font-size: 0.9375rem,
+        line-height: 1.5,
+      ),
+      '.more': (
+        margin-top: auto,
+        font-size: 0.9375rem,
+      ),
+      '&:hover .more :global(.icon)': (
+        transform: translateX(3px),
+      ),
+    ),
+  );
+
+  @include app.generate-component($card, '.card', app.$config, app.$theme);
+</style>

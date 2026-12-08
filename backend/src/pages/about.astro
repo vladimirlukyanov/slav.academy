@@ -1,0 +1,26 @@
+---
+import LayoutPage from '~/layouts/page.astro';
+import {CONTACT_EMAIL, SITE_TITLE} from '~/consts';
+---
+
+<LayoutPage title="About" eyebrow={SITE_TITLE}
+            description="A place to explore the heritage, languages and traditions of the Slavic peoples.">
+    <p>
+        {SITE_TITLE} publishes clear, well-sourced articles about the Slavic world: its history, folk art,
+        languages and the people who shaped it. It is written for curious readers, whether you grew up with
+        these traditions or are discovering them for the first time.
+    </p>
+
+    <h2>The sign</h2>
+    <p>
+        Our logo is the <em>sown field</em>, one of the oldest motifs of Slavic embroidery: a rhombus divided
+        into four, with a seed in each part, a wish for a rich harvest. It is drawn stitch by stitch,
+        on the same grid as a cross-stitch pattern.
+    </p>
+
+    <h2 id="contact">Contact</h2>
+    <p>
+        Questions, corrections or ideas for an article? Write to
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+    </p>
+</LayoutPage>

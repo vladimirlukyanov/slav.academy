@@ -1,61 +1,45 @@
 ---
-// Layout
-import Layout404 from '../layouts/404.astro';
+import LayoutIndex from '~/layouts/index.astro';
+import Logo from '~/components/logo/index.astro';
+import Icon from '~/components/icon/index.astro';
 ---
 
-<Layout404>
-    <div class="error404">
-        <div class="inner">
-            <div class="code">404</div>
-            <div class="title">Page not found</div>
-            <div class="description">Sorry, we couldn’t find the page you’re looking for.</div>
-            <div class="actions">
-                <a href="/" class="btn">
-                    Go back home
-                </a>
-            </div>
-        </div>
-    </div>
-</Layout404>
+<LayoutIndex title="Page not found" noindex>
+    <section class="error404">
+        <Logo mark_only class="sign"/>
+        <p class="eyebrow">Error 404</p>
+        <h1 class="title">Page not found</h1>
+        <p class="description">Sorry, we couldn’t find the page you’re looking for.</p>
+        <a href="/" class="button">Back to the homepage <Icon name="arrow"/></a>
+    </section>
+</LayoutIndex>
 
 <style lang="scss">
+  @use "~/styles/app.scss" as app;
 
-  @use 'sass:list';
-  @use 'sass:string';
-  @use 'sass:meta';
-  @use 'sass:map';
-
-  @use '../styles/app.scss' as app;
-
-  @use '../styles/scss/mixins.scss' as mixins;
-  @use '../styles/scss/functions.scss' as functions;
-
-  $error404_section: (
+  $error404: (
     display: grid,
-    min-height: 500px,
-    place-items: center,
+    justify-items: center,
+    align-content: center,
+    min-height: 60vh,
+    padding-block: 3rem,
+    padding-inline: var(--padding-inline),
     text-align: center,
-    _subclasses : (
-      '.code' : (
-        margin: 0 0 15px 0,
-        color: rgb(118, 149, 8),
-        font-weight: 900,
+    _subclasses: (
+      ':global(.sign)': (
+        margin-bottom: 1.5rem,
+        font-size: 3rem,
       ),
-      '.title' : (
-        margin: 0 0 25px 0,
-        font-size: 3.5rem,
+      '.title': (
+        margin: 0.75rem 0 1rem,
+        font-size: clamp(2.5rem, 2rem + 2vw, 3.75rem),
       ),
-      '.description' : (
-        font-size: 1rem,
-        margin: 0 0 25px 0,
-      )
+      '.description': (
+        margin: 0 0 2rem,
+        color: var(--ink-muted),
+      ),
     ),
   );
 
-  @include mixins.generate-component(
-      $error404_section,
-      'error404',
-      app.$config,
-      app.$theme,
-  );
+  @include app.generate-component($error404, '.error404', app.$config, app.$theme);
 </style>

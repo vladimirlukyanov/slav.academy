@@ -1,0 +1,116 @@
+---
+// Search across article titles and descriptions, in the browser. The index is small and built into the page.
+// ?q= in the URL fills the field, so a search can be linked or bookmarked.
+import LayoutIndex from '~/layouts/index.astro';
+import ArticleGrid from '~/components/article/grid/index.astro';
+import {get_posts} from '~/lib/content';
+
+const posts = await get_posts();
+const index = posts.map((post) => ({
+    id: post.id,
+    text: [post.data.title, post.data.short_description, post.data.description].filter(Boolean).join(' '),
+}));
+---
+
+<LayoutIndex title="Search" description="Search the articles of slav.academy." noindex>
+    <section class="search">
+        <div class="container xl">
+            <header class="heading">
+                <p class="eyebrow ruled">Search</p>
+                <h1 class="title">Find an article</h1>
+                <form class="form" role="search" action="/search/" method="get">
+                    <label for="search-input" class="sr-only">Search articles</label>
+                    <input id="search-input" class="input" type="search" name="q" autocomplete="off"
+                           placeholder="History, embroidery, Cyrillic…"/>
+                </form>
+                <p class="status" role="status" aria-live="polite"></p>
+            </header>
+            <ArticleGrid posts={posts} heading="h2"/>
+        </div>
+    </section>
+    <script is:inline type="application/json" id="search-index" set:html={JSON.stringify(index)}></script>
+</LayoutIndex>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $search: (
+    padding-block: 2rem 1rem,
+    padding-inline: var(--padding-inline),
+    _subclasses: (
+      '.heading': (
+        max-width: 40rem,
+        margin-bottom: 2.5rem,
+      ),
+      '.title': (
+        margin: 0.75rem 0 1.5rem,
+        font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem),
+      ),
+      '.input': (
+        width: 100%,
+        height: 3.25rem,
+        padding: 0 1.25rem,
+        border: string.unquote('1px solid var(--xii-rule)'),
+        border-radius: 999px,
+        background: var(--surface),
+        color: inherit,
+        font: inherit,
+        font-size: 1.0625rem,
+        _subclasses: (
+          '&:focus-visible': (
+            border-color: var(--accent),
+            outline: string.unquote('3px solid color-mix(in oklab, var(--xii-accent) 25%, transparent)'),
+            outline-offset: 0,
+          ),
+        ),
+      ),
+      '.status': (
+        min-height: 1.5em,
+        margin: 0.75rem 0 0 1.25rem,
+        color: var(--ink-muted),
+        font-size: 0.875rem,
+      ),
+      ':global(.cell[hidden])': (
+        display: none,
+      ),
+    ),
+  );
+
+  @include app.generate-component($search, '.search', app.$config, app.$theme);
+</style>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('#search-input');
+  const status = document.querySelector<HTMLElement>('.search .status');
+  const cells = [...document.querySelectorAll<HTMLElement>('.search .cell')];
+  const index: { id: string, text: string }[] = JSON.parse(document.getElementById('search-index')?.textContent ?? '[]');
+
+  // Case and accents do not matter: "cesky" finds "český"
+  const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+  const texts = index.map((entry) => normalize(entry.text));
+
+  const run = () => {
+    const words = normalize(input?.value ?? '').split(/\s+/).filter(Boolean);
+    let shown = 0;
+    cells.forEach((cell, i) => {
+      const match = words.every((word) => texts[i]?.includes(word));
+      cell.hidden = !match;
+      if (match) shown++;
+    });
+    if (status) {
+      status.textContent = words.length === 0 ? '' : shown === 0 ? 'No articles found.' : `${shown} article${shown === 1 ? '' : 's'} found.`;
+    }
+    const url = new URL(location.href);
+    words.length ? url.searchParams.set('q', input!.value) : url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+  };
+
+  if (input) {
+    input.value = new URLSearchParams(location.search).get('q') ?? '';
+    input.addEventListener('input', run);
+    input.form?.addEventListener('submit', (event) => event.preventDefault());
+    run();
+  }
+</script>

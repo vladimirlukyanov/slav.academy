@@ -1,6 +1,6 @@
 {
-  "name": "NullLab.net",
-  "short_name": "NullLab",
+  "name": "slav.academy",
+  "short_name": "slav.academy",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -15,7 +15,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#0d1d12",
-  "background_color": "#0d1d12",
+  "theme_color": "#f7f3ef",
+  "background_color": "#f7f3ef",
   "display": "standalone"
 }

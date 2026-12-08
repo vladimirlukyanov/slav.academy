@@ -1,0 +1,33 @@
+---
+// Articles and categories share the top level: /slavic-languages-a-common-heritage/, /history/
+import type {GetStaticPaths} from 'astro';
+import Post from '~/views/post.astro';
+import Listing from '~/views/listing.astro';
+import {get_categories, get_posts, get_posts_in} from '~/lib/content';
+
+export const getStaticPaths = (async () => {
+    const posts = await get_posts();
+    const categories = await get_categories();
+
+    const taken = new Set(categories.map((category) => category.id));
+    const clash = posts.find((post) => taken.has(post.id));
+    if (clash) {
+        throw new Error(`The article "${clash.id}" has the same URL as a category: rename one of them`);
+    }
+
+    return [
+        ...posts.map((post) => ({params: {slug: post.id}, props: {kind: 'post' as const, post}})),
+        ...await Promise.all(categories.map(async (category) => ({
+            params: {slug: category.id},
+            props: {kind: 'category' as const, category, posts: await get_posts_in(category.id)},
+        }))),
+    ];
+}) satisfies GetStaticPaths;
+
+const props = Astro.props;
+---
+
+{props.kind === 'post'
+    ? <Post post={props.post}/>
+    : <Listing title={props.category.data.title} description={props.category.data.description}
+               eyebrow="Topic" posts={props.posts}/>}

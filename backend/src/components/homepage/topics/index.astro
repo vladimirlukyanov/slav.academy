@@ -1,0 +1,89 @@
+---
+// Row of the main topics under the hero: icon + name, thin rules between them.
+import Icon from '~/components/icon/index.astro';
+import {category_url, get_categories} from '~/lib/content';
+
+const categories = await get_categories();
+---
+
+<nav class="topics" aria-label="Topics">
+    <div class="container lg">
+        <ul class="list">
+            {categories.map((category) => (
+                <li class="item">
+                    <a href={category_url(category)} class="link">
+                        <Icon name={category.id} size={40} class="glyph"/>
+                        <span class="name">{category.data.title}</span>
+                    </a>
+                </li>
+            ))}
+        </ul>
+    </div>
+</nav>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $topics: (
+    padding-block: 2.5rem 1rem,
+    padding-inline: var(--padding-inline),
+    _subclasses: (
+      '.list': (
+        display: grid,
+        grid-template-columns: repeat(3, 1fr),
+        gap: 1.5rem 0,
+        margin: 0,
+        padding: 0,
+        list-style: none,
+        _responsive: (
+          md: (
+            grid-template-columns: repeat(auto-fit, minmax(0, 1fr)),
+            grid-auto-flow: column,
+          ),
+        ),
+      ),
+      '.item': (
+        display: flex,
+        justify-content: center,
+        _responsive: (
+          md: (
+            _subclasses: (
+              '& + .item': (
+                border-left: string.unquote('1px solid var(--xii-rule)'),
+              ),
+            ),
+          ),
+        ),
+      ),
+      '.link': (
+        display: flex,
+        flex-direction: column,
+        align-items: center,
+        gap: 0.875rem,
+        padding: 0.5rem 1rem,
+        text-decoration: none,
+        _subclasses: (
+          ':global(.glyph)': (
+            color: var(--accent),
+            transition: string.unquote('transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)'),
+          ),
+          '&:hover :global(.glyph)': (
+            transform: translateY(-3px),
+          ),
+          '&:hover .name': (
+            color: var(--accent),
+          ),
+        ),
+      ),
+      '.name': (
+        font-size: 1rem,
+        font-weight: 500,
+        transition: color 0.2s ease,
+      ),
+    ),
+  );
+
+  @include app.generate-component($topics, '.topics', app.$config, app.$theme);
+</style>
