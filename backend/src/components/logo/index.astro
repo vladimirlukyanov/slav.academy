@@ -1,7 +1,8 @@
 ---
-// The mark, inline so it needs no request, with the "slav.academy" wordmark next to it.
+// The snowflake mark (the same drawing as the favicon), inline so it needs no request,
+// with the "slav.academy" wordmark next to it.
 // The mark is drawn in the accent color, the wordmark in ink with ".academy" in the accent.
-import {MARK_PATH, MARK_VIEWBOX} from './mark';
+import {SNOWFLAKE_PATH, SNOWFLAKE_STROKE, SNOWFLAKE_VIEWBOX} from './snowflake';
 
 interface Props {
     class?: string;
@@ -13,8 +14,9 @@ const {class: className, mark_only = false} = Astro.props;
 ---
 
 <span class:list={['logo', className]}>
-    <svg class="mark" viewBox={MARK_VIEWBOX} aria-hidden="true" shape-rendering="crispEdges">
-        <path fill="currentColor" d={MARK_PATH}/>
+    <svg class="mark" viewBox={SNOWFLAKE_VIEWBOX} aria-hidden="true">
+        <path d={SNOWFLAKE_PATH} fill="none" stroke="currentColor" stroke-width={SNOWFLAKE_STROKE}
+              stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     {!mark_only && <span class="wordmark">slav<span class="tld">.academy</span></span>}
 </span>
@@ -50,7 +52,7 @@ const {class: className, mark_only = false} = Astro.props;
 
   @include app.generate-component($logo, '.logo', app.$config, app.$theme);
 
-  // Hovering the link around the logo turns the mark a quarter: the motif is symmetric, it "spins in place"
+  // Hovering the link around the logo turns the mark a quarter: the snowflake is symmetric, it "spins in place"
   :global(a:hover) .mark,
   :global(a:focus-visible) .mark {
     transform: rotate(90deg);

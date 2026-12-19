@@ -8,19 +8,20 @@
     "stop": "astro dev stop",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "favicons": "node --disable-warning=ExperimentalWarning scripts/favicons.mjs"
   },
   "dependencies": {
     "@astrojs/compiler-rs": "^0.6.0",
-    "@astrojs/markdown-remark": "^7.3.10",
-    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8.2.0",
     "@astrojs/rss": "^4.0.20",
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/inter": "^5.3.1",
     "@fontsource-variable/source-serif-4": "^5.3.2",
     "@nulllogic/astro-kompressor": "^0.0.1",
     "@nulllogic/scssleon": "^1.3.74",
-    "astro": "^7.4.14",
+    "astro": "^7.5.1",
     "lite-youtube-embed": "^0.4.0",
     "typescript": "^7.0.2"
   },
