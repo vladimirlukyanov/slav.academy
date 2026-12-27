@@ -3,6 +3,7 @@
 // a soft gradient with the embroidery motif stitched over it in the accent color.
 // It fills its parent: the parent sets the size or the aspect-ratio.
 import {Picture} from 'astro:assets';
+import {MARK_PATH, MARK_VIEWBOX} from '~/components/logo/mark';
 
 interface Props {
     image?: { url: ImageMetadata, alt: string };
@@ -16,6 +17,10 @@ interface Props {
 }
 
 const {image, hue = 20, widths = [400, 800, 1200], sizes = '100vw', priority = false, class: className} = Astro.props;
+
+// The motif as an inline mask, drawn from the same path as the "culture" icon
+const motif = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK_VIEWBOX}"><path d="${MARK_PATH}"/></svg>`;
+const stitch = `url("data:image/svg+xml,${encodeURIComponent(motif)}")`;
 ---
 
 {image ? (
@@ -23,7 +28,7 @@ const {image, hue = 20, widths = [400, 800, 1200], sizes = '100vw', priority = f
              widths={widths} sizes={sizes} loading={priority ? 'eager' : 'lazy'}
              fetchpriority={priority ? 'high' : undefined}/>
 ) : (
-    <div class:list={['media', 'placeholder', className]} style={`--hue: ${hue}`} aria-hidden="true"></div>
+    <div class:list={['media', 'placeholder', className]} style={`--hue: ${hue}; --stitch: ${stitch}`} aria-hidden="true"></div>
 )}
 
 <style lang="scss">
@@ -65,8 +70,8 @@ const {image, hue = 20, widths = [400, 800, 1200], sizes = '100vw', priority = f
             position: absolute,
             inset: 0,
             background: var(--placeholder-stitch),
-            -webkit-mask: string.unquote('url("/ornament.svg") center / 34px 34px repeat'),
-            mask: string.unquote('url("/ornament.svg") center / 34px 34px repeat'),
+            -webkit-mask: string.unquote('var(--stitch) center / 34px 34px repeat'),
+            mask: string.unquote('var(--stitch) center / 34px 34px repeat'),
           ),
         ),
       ),
