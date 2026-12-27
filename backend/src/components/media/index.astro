@@ -18,7 +18,8 @@ interface Props {
 
 const {image, hue = 20, widths = [400, 800, 1200], sizes = '100vw', priority = false, class: className} = Astro.props;
 
-// The motif as an inline mask, drawn from the same path as the "culture" icon
+// The motif as an inline mask, drawn from the same path as the "culture" icon.
+// Set as --xii-stitch: SCSSLeon adds the xii prefix to `var(--stitch)` in the styles below.
 const motif = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK_VIEWBOX}"><path d="${MARK_PATH}"/></svg>`;
 const stitch = `url("data:image/svg+xml,${encodeURIComponent(motif)}")`;
 ---
@@ -28,7 +29,7 @@ const stitch = `url("data:image/svg+xml,${encodeURIComponent(motif)}")`;
              widths={widths} sizes={sizes} loading={priority ? 'eager' : 'lazy'}
              fetchpriority={priority ? 'high' : undefined}/>
 ) : (
-    <div class:list={['media', 'placeholder', className]} style={`--hue: ${hue}; --stitch: ${stitch}`} aria-hidden="true"></div>
+    <div class:list={['media', 'placeholder', className]} style={`--hue: ${hue}; --xii-stitch: ${stitch}`} aria-hidden="true"></div>
 )}
 
 <style lang="scss">
