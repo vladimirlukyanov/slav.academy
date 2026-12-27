@@ -10,7 +10,7 @@ module "website-static-cloudfront-s3" {
       domain       = "slav.academy"
       www_redirect = true # www.slav.academy/* -> 301 -> slav.academy/*
 
-      txt_records = [var.google_site_verification]
+      txt_records = [var.google_site_verification, var.google_site_verification_slav]
 
       s3 = {
         bucket = "slav.academy"
